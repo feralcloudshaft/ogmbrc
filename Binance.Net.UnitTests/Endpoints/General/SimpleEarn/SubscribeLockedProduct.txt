@@ -1,0 +1,9 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+POST
+/sapi/v1/simple-earn/locked/subscribe
+true
+{
+  "purchaseId": 40607,
+  "positionId": "12345",
+  "success": true
+}

@@ -1,0 +1,230 @@
+// 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+using Binance.Net.Clients.UsdFuturesApi;
+using Binance.Net.Enums;
+using Binance.Net.Interfaces;
+using Binance.Net.Interfaces.Clients.CoinFuturesApi;
+using Binance.Net.Objects.Models.Futures;
+using CryptoExchange.Net.Caching;
+using CryptoExchange.Net.Objects.Errors;
+using CryptoExchange.Net.SharedApis;
+using System.Collections.Concurrent;
+
+namespace Binance.Net.Clients.CoinFuturesApi
+{
+    internal partial class BinanceRestClientCoinFuturesSharedApi
+    {
+        #region Place Futures Trigger Order
+
+        public PlaceFuturesTriggerOrderOptions PlaceFuturesTriggerOrderOptions { get; } = new PlaceFuturesTriggerOrderOptions(_exchangeName, false)
+        {
+            ParameterRuleOverrides = [
+                RequestParameterRuleOverride<PlaceFuturesTriggerOrderRequest>.Required(x => x.PositionMode),
+                RequestParameterRuleOverride<PlaceFuturesTriggerOrderRequest>.NotSupported(x => x.Leverage),
+                RequestParameterRuleOverride<PlaceFuturesTriggerOrderRequest>.NotSupported(x => x.MarginMode),
+            ]
+        };
+        async Task<IExchangeCallResult<SharedId>> IPlaceFuturesTriggerOrder.PlaceFuturesTriggerOrderAsync(PlaceFuturesTriggerOrderRequest request, CancellationToken ct)
+            => await PlaceFuturesTriggerOrderAsync(request, ct).ConfigureAwait(false);
+
+        public async Task<HttpResult<SharedId>> PlaceFuturesTriggerOrderAsync(PlaceFuturesTriggerOrderRequest request, CancellationToken ct)
+        {
+            var validationError = PlaceFuturesTriggerOrderOptions.ValidateRequest(request, this);
+            if (validationError != null)
+                return HttpResult.Fail<SharedId>(Exchange, validationError);
+
+            var (type, side) = GetTriggerOrderParameters(request.PriceDirection, request.OrderPrice, request.OrderDirection);
+
+            var result = await _api.Trading.PlaceConditionalOrderAsync(
+                request.Symbol!.GetSymbol(FormatSymbol),
+                side,
+                type,
+                request.Quantity.QuantityInBaseAsset ?? request.Quantity.QuantityInContracts,
+                timeInForce: request.OrderPrice == null ? null : TimeInForce.GoodTillCanceled,
+                price: request.OrderPrice,
+                triggerPrice: request.TriggerPrice,
+                workingType: GetWorkingType(request),
+                clientOrderId: request.ClientOrderId,
+                positionSide: request.PositionMode == SharedPositionMode.OneWay ? null : request.PositionSide == SharedPositionSide.Long ? PositionSide.Long : PositionSide.Short,
+                reduceOnly: request.ReduceOnly,
+                ct: ct).ConfigureAwait(false);
+            if (!result.Success)
+                return HttpResult.Fail<SharedId>(result);
+
+            // Return
+            return HttpResult.Ok(result, new SharedId(result.Data.Id.ToString()));
+
+        }
+
+        #endregion
+
+        #region Get Futures Trigger Order
+
+        public GetFuturesTriggerOrderOptions GetFuturesTriggerOrderOptions { get; } = new GetFuturesTriggerOrderOptions(_exchangeName, true);
+        async Task<IExchangeCallResult<SharedFuturesTriggerOrder>> IGetFuturesTriggerOrder.GetFuturesTriggerOrderAsync(GetOrderRequest request, CancellationToken ct)
+            => await GetFuturesTriggerOrderAsync(request, ct).ConfigureAwait(false);
+
+        public async Task<HttpResult<SharedFuturesTriggerOrder>> GetFuturesTriggerOrderAsync(GetOrderRequest request, CancellationToken ct)
+        {
+            var validationError = GetFuturesTriggerOrderOptions.ValidateRequest(request, this);
+            if (validationError != null)
+                return HttpResult.Fail<SharedFuturesTriggerOrder>(Exchange, validationError);
+
+            if (!long.TryParse(request.OrderId, out var id))
+                throw new ArgumentException($"Invalid order id");
+
+            var order = await _api.Trading.GetConditionalOrderAsync(
+                id,
+                ct: ct).ConfigureAwait(false);
+            if (!order.Success)
+                return HttpResult.Fail<SharedFuturesTriggerOrder>(order);
+
+            var (orderType, orderDirection) = ParseTriggerDirections(order.Data.Type, order.Data.Side);
+            // Return
+            return HttpResult.Ok(order, new SharedFuturesTriggerOrder(
+                ExchangeSymbolCache.ParseSymbol(_topicId, _api.EnvironmentName, null, order.Data.Symbol),
+                order.Data.Symbol,
+                order.Data.Id.ToString(),
+                orderType,
+                orderDirection,
+                ParseTriggerStatus(order.Data.Status, order.Data.Quantity, order.Data.ActualQuantity),
+                order.Data.TriggerPrice ?? 0,
+                order.Data.PositionSide == PositionSide.Both ? null : order.Data.PositionSide == PositionSide.Long ? SharedPositionSide.Long : SharedPositionSide.Short,
+                order.Data.CreateTime
+                )
+            {
+                AveragePrice = order.Data.ActualPrice == 0 ? null : order.Data.ActualPrice,
+                OrderPrice = order.Data.Price == 0 ? null : order.Data.Price,
+                OrderQuantity = new SharedOrderQuantity(contractQuantity: order.Data.Quantity),
+                QuantityFilled = order.Data.ActualQuantity == null ? null : new SharedOrderQuantity(contractQuantity: order.Data.ActualQuantity),
+                TimeInForce = ParseTimeInForce(order.Data.TimeInForce),
+                UpdateTime = order.Data.UpdateTime,
+                PositionSide = order.Data.PositionSide == PositionSide.Both ? null : order.Data.PositionSide == PositionSide.Long ? SharedPositionSide.Long : SharedPositionSide.Short,
+                PlacedOrderId = order.Data.ActualOrderId?.ToString(),
+                ClientOrderId = order.Data.ClientOrderId
+            });
+
+        }
+
+        #endregion
+
+        private WorkingType? GetWorkingType(PlaceFuturesTriggerOrderRequest request)
+        {
+            if (request.TriggerPriceType == null)
+                return null;
+
+            if (request.TriggerPriceType == SharedTriggerPriceType.LastPrice)
+                return WorkingType.Contract;
+
+            if (request.TriggerPriceType == SharedTriggerPriceType.MarkPrice)
+                return WorkingType.Mark;
+
+            return WorkingType.Contract;
+        }
+
+        private SharedTriggerOrderStatus ParseTriggerStatus(AlgoOrderStatus status, decimal quantity, decimal? quantityFilled)
+        {
+            // Finished means the placed order is done, which can also be a cancel or expire of a limit order
+            if (status == AlgoOrderStatus.Finished)
+                return quantityFilled > 0 && quantityFilled >= quantity ? SharedTriggerOrderStatus.Filled : SharedTriggerOrderStatus.CanceledOrRejected;
+
+            if (status == AlgoOrderStatus.Triggered)
+                return SharedTriggerOrderStatus.Triggered;
+
+            if (status == AlgoOrderStatus.Canceled
+                || status == AlgoOrderStatus.Rejected
+                || status == AlgoOrderStatus.Expired)
+            {
+                return SharedTriggerOrderStatus.CanceledOrRejected;
+            }
+
+            if (status == AlgoOrderStatus.New
+                || status == AlgoOrderStatus.Triggering)
+            {
+                return SharedTriggerOrderStatus.Active;
+            }
+
+            return SharedTriggerOrderStatus.Unknown;
+        }
+
+        #region Cancel Futures Trigger Order
+
+        public CancelFuturesTriggerOrderOptions CancelFuturesTriggerOrderOptions { get; } = new CancelFuturesTriggerOrderOptions(_exchangeName, true);
+        async Task<IExchangeCallResult<SharedId>> ICancelFuturesTriggerOrder.CancelFuturesTriggerOrderAsync(CancelOrderRequest request, CancellationToken ct)
+            => await CancelFuturesTriggerOrderAsync(request, ct).ConfigureAwait(false);
+
+        public async Task<HttpResult<SharedId>> CancelFuturesTriggerOrderAsync(CancelOrderRequest request, CancellationToken ct)
+        {
+            var validationError = CancelFuturesTriggerOrderOptions.ValidateRequest(request, this);
+            if (validationError != null)
+                return HttpResult.Fail<SharedId>(Exchange, validationError);
+
+            if (!long.TryParse(request.OrderId, out var orderId))
+                return HttpResult.Fail<SharedId>(Exchange, ArgumentError.Invalid(nameof(CancelOrderRequest.OrderId), "Invalid order id"));
+
+            var order = await _api.Trading.CancelConditionalOrderAsync(orderId, ct: ct).ConfigureAwait(false);
+            if (!order.Success)
+                return HttpResult.Fail<SharedId>(order);
+
+            return HttpResult.Ok(order, new SharedId(order.Data.AlgoId.ToString()));
+
+        }
+
+        #endregion
+
+        private (ConditionalOrderType, OrderSide) GetTriggerOrderParameters(SharedTriggerPriceDirection orderType, decimal? orderPrice, SharedTriggerOrderDirection direction)
+        {
+            if (orderType == SharedTriggerPriceDirection.PriceBelow)
+            {
+                if (direction == SharedTriggerOrderDirection.Enter)
+                    // PriceBelow + Enter = TakeProfit Buy order
+                    return (orderPrice == null ? ConditionalOrderType.TakeProfitMarket : ConditionalOrderType.TakeProfit, OrderSide.Buy);
+                else
+                    // PriceBelow + Exit = StopLoss Sell order
+                    return (orderPrice == null ? ConditionalOrderType.StopMarket : ConditionalOrderType.Stop, OrderSide.Sell);
+            }
+
+            if (direction == SharedTriggerOrderDirection.Enter)
+                // PriceAbove + Enter = StopLoss Buy order
+                return (orderPrice == null ? ConditionalOrderType.StopMarket : ConditionalOrderType.Stop, OrderSide.Buy);
+            else
+                // PriceAbove + Exit = TakeProfit Sell order
+                return (orderPrice == null ? ConditionalOrderType.TakeProfitMarket : ConditionalOrderType.TakeProfit, OrderSide.Sell);
+        }
+
+        private (SharedOrderType, SharedTriggerOrderDirection) ParseTriggerDirections(FuturesOrderType orderType, OrderSide side)
+        {
+            if (orderType == FuturesOrderType.TakeProfit || orderType == FuturesOrderType.TakeProfitMarket)
+            {
+                if (side == OrderSide.Buy)
+                {
+                    // TakeProfit + Buy = PriceBelow Enter
+                    return (
+                        orderType == FuturesOrderType.TakeProfitMarket ? SharedOrderType.Market : SharedOrderType.Limit,
+                        SharedTriggerOrderDirection.Enter);
+                }
+                else
+                {
+                    // TakeProfit + Sell = PriceAbove Exit
+                    return (
+                        orderType == FuturesOrderType.TakeProfitMarket ? SharedOrderType.Market : SharedOrderType.Limit,
+                        SharedTriggerOrderDirection.Exit);
+                }
+            }
+
+            if (side == OrderSide.Buy)
+            {
+                // StopLoss + Buy = PriceAbove Enter
+                return (
+                    orderType == FuturesOrderType.StopMarket ? SharedOrderType.Market : SharedOrderType.Limit,
+                    SharedTriggerOrderDirection.Enter);
+            }
+            else
+            {
+                // StopLoss + Sell = PriceBelow Exit
+                return (
+                    orderType == FuturesOrderType.StopMarket ? SharedOrderType.Market : SharedOrderType.Limit,
+                    SharedTriggerOrderDirection.Exit);
+            }
+        }
+    }
+}

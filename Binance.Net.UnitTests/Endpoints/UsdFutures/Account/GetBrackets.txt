@@ -1,0 +1,21 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+GET
+/fapi/v1/leverageBracket
+true
+[
+    {
+        "symbol": "ETHUSDT",
+        "notionalCoef": 1.50,
+        "brackets": [
+            {
+                "bracket": 1,   
+                "initialLeverage": 75,  
+                "notionalCap": 10000, 
+                "notionalFloor": 0,  
+                "maintMarginRatio": 0.0065, 
+                "cum":0 
+
+            }
+        ]
+    }
+]

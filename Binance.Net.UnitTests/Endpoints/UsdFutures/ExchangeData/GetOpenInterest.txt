@@ -1,0 +1,9 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+GET
+/fapi/v1/openInterest
+false
+{
+    "openInterest": "10659.509", 
+    "symbol": "BTCUSDT",
+    "time": 1589437530011   
+}

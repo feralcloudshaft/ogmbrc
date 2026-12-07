@@ -1,0 +1,8 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+POST
+/fapi/v1/multiAssetsMargin
+true
+{
+    "code": 200,
+    "msg": "success"
+}

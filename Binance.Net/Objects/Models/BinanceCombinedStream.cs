@@ -1,0 +1,33 @@
+// 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+namespace Binance.Net.Objects.Models
+{
+    /// <summary>
+    /// Base stream wrapper
+    /// </summary>
+    public record BinanceCombinedStream
+    {
+        /// <summary>
+        /// ["<c>stream</c>"] The stream combined
+        /// </summary>
+        [JsonPropertyName("stream")]
+        public string Stream { get; set; } = string.Empty;
+
+    }
+
+    /// <summary>
+    /// Represents the binance result for combined data on a single socket connection
+    /// See on https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/ws-streams/~
+    /// Combined streams
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
+    //[SerializationModel]
+    public record BinanceCombinedStream<T> : BinanceCombinedStream
+    {
+        /// <summary>
+        /// ["<c>data</c>"] The data of stream
+        /// </summary>
+        [JsonPropertyName("data")]
+        public T Data { get; set; } = default!;
+    }
+}
+

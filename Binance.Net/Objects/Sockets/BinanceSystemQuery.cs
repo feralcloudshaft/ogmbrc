@@ -1,0 +1,15 @@
+// 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+﻿using Binance.Net.Objects.Internal;
+using CryptoExchange.Net.Sockets;
+using CryptoExchange.Net.Sockets.Default.Routing;
+
+namespace Binance.Net.Objects.Sockets
+{
+    internal class BinanceSystemQuery<T> : Query<T> where T : BinanceSocketQueryResponse
+    {
+        public BinanceSystemQuery(BinanceSocketRequest request, bool authenticated, int weight = 1) : base(request, authenticated, weight)
+        {
+            MessageRouter = MessageRouter.CreateVoid<T>(request.Id.ToString());
+        }
+    }
+}

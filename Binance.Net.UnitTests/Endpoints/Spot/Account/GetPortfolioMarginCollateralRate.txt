@@ -1,0 +1,14 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+GET
+/sapi/v1/portfolio/collateralRate
+false
+[
+   {
+       "asset": "USDC",
+       "collateralRate": "1.0000"
+   },
+   {
+       "asset": "BUSD",
+       "collateralRate": "1.0000"
+   }
+]

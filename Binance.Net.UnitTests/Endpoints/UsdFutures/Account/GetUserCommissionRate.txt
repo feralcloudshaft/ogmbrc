@@ -1,0 +1,9 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+GET
+/fapi/v1/commissionRate
+true
+{
+    "symbol": "BTCUSDT",
+    "makerCommissionRate": "0.0002", 
+    "takerCommissionRate": "0.0004"   
+}

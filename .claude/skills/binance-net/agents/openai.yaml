@@ -1,0 +1,5 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+interface:
+  display_name: "Binance.Net"
+  short_description: "Build C# Binance integrations with Binance.Net."
+  default_prompt: "Use $binance-net to implement a Binance.Net REST or websocket workflow."

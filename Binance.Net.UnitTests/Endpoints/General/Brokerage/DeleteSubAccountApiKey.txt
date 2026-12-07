@@ -1,0 +1,5 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+DELETE
+/sapi/v1/broker/subAccountApi
+true
+{}

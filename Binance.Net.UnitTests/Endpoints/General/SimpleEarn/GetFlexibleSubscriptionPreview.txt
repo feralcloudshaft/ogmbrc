@@ -1,0 +1,12 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+GET
+/sapi/v1/simple-earn/flexible/subscriptionPreview
+true
+{
+  "totalAmount": "1232.32230982",
+  "rewardAsset": "BUSD",
+  "airDropAsset": "BETH",
+  "estDailyBonusRewards": "0.22759183",
+  "estDailyRealTimeRewards": "0.22759183",
+  "estDailyAirdropRewards": "0.22759183"
+}

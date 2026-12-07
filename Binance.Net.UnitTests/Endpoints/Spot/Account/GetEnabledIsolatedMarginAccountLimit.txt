@@ -1,0 +1,8 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+GET
+/sapi/v1/margin/isolated/accountLimit
+true
+{
+  "enabledAccount": 5,
+  "maxAccount": 20
+}

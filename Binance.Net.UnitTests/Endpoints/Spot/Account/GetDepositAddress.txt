@@ -1,0 +1,10 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+GET
+/sapi/v1/capital/deposit/address
+true
+{
+    "address": "1HPn8Rx2y6nNSfagQBKy27GB99Vbzg89wv",
+    "coin": "BTC",
+    "tag": "",
+    "url": "https://btc.com/1HPn8Rx2y6nNSfagQBKy27GB99Vbzg89wv"
+}

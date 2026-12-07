@@ -1,0 +1,11 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+GET
+/api/v3/referencePrice/calculation
+false
+{
+  "symbol": "BAZUSD",
+  "calculationType": "ARITHMETIC_MEAN",
+  "bucketCount": 10,
+  "bucketWidthMs": 1000,
+  "externalCalculationId": 42
+}

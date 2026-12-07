@@ -1,0 +1,21 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+GET
+/sapi/v1/simple-earn/flexible/history/subscriptionRecord
+true
+{
+  "rows": [
+    {
+      "amount": "100.00000000",
+      "asset": "USDT",
+      "time": 1575018510000,
+      "purchaseId": 26055,
+      "productId": "USDT001",
+      "type": "AUTO",
+      "sourceAccount": "SPOT",
+      "amtFromSpot": "30",
+      "amtFromFunding": "70",
+      "status": "SUCCESS"
+    }
+  ],
+  "total": 1
+}

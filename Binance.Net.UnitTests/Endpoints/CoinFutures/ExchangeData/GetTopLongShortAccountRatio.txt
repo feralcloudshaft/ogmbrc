@@ -1,0 +1,20 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+GET
+/futures/data/topLongShortAccountRatio
+false
+[  
+   {
+      "pair": "BTCUSD",
+      "longShortRatio": "1.8105",
+      "longAccount": "0.6442",  
+      "shortAccount": "0.3558",  
+      "timestamp": 1591261042378
+   },
+   {
+     "pair": "BTCUSD",
+      "longShortRatio": "1.1110",
+      "longAccount": "0.5263",  
+      "shortAccount": "0.4737",  
+      "timestamp": 1592870400000
+    }
+]

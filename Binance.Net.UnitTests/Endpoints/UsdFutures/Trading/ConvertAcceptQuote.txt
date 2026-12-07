@@ -1,0 +1,9 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+POST
+/fapi/v1/convert/acceptQuote
+true
+{
+  "orderId":"933256278426274426",
+  "createTime":1623381330472,
+  "orderStatus":"PROCESS"
+}

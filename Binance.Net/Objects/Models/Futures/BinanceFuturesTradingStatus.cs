@@ -1,0 +1,56 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+namespace Binance.Net.Objects.Models.Futures
+{
+    /// <summary>
+    /// Trading rules status
+    /// </summary>
+    [SerializationModel]
+    public record BinanceFuturesTradingStatus
+    {
+        /// <summary>
+        /// ["<c>indicators</c>"] The trading rule indicators
+        /// </summary>
+        [JsonPropertyName("indicators")]
+        public Dictionary<string, BinanceFuturesTradingStatusIndicator[]> Indicators { get; set; } = new Dictionary<string, BinanceFuturesTradingStatusIndicator[]>();
+        /// <summary>
+        /// ["<c>updateTime</c>"] Last update time
+        /// </summary>
+        [JsonConverter(typeof(DateTimeConverter))]
+        [JsonPropertyName("updateTime")]
+        public DateTime UpdateTime { get; set; }
+    }
+
+    /// <summary>
+    /// Indicator details
+    /// </summary>
+    public record BinanceFuturesTradingStatusIndicator
+    {
+        /// <summary>
+        /// ["<c>isLocked</c>"] Locked
+        /// </summary>
+        [JsonPropertyName("isLocked")]
+        public bool IsLocked { get; set; }
+        /// <summary>
+        /// ["<c>plannedRecoverTime</c>"] Planned time when indicator is unlocked
+        /// </summary>
+        [JsonConverter(typeof(DateTimeConverter))]
+        [JsonPropertyName("plannedRecoverTime")]
+        public DateTime? PlannedRecoveryTime { get; set; }
+        /// <summary>
+        /// ["<c>indicator</c>"] The indicator name
+        /// </summary>
+        [JsonPropertyName("indicator")]
+        public string Indicator { get; set; } = string.Empty;
+        /// <summary>
+        /// ["<c>value</c>"] Current value of the indicator
+        /// </summary>
+        [JsonPropertyName("value")]
+        public decimal Value { get; set; }
+        /// <summary>
+        /// ["<c>triggerValue</c>"] The trigger value of the indicator
+        /// </summary>
+        [JsonPropertyName("triggerValue")]
+        public decimal TriggerValue { get; set; }
+    }
+}
+

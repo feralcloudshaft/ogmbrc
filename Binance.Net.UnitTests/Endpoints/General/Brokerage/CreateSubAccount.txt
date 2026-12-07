@@ -1,0 +1,9 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+POST
+/sapi/v1/broker/subAccount
+true
+{
+  "subaccountId": "1",
+  "email": "vai_42038996_47411276_brokersubuser@lac.info",
+  "tag":"bob123d"
+}

@@ -1,0 +1,9 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+GET
+/api/v3/avgPrice
+false
+{
+  "mins": 5,                
+  "price": "9.35751834",       
+  "closeTime": 1694061154503   
+}

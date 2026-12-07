@@ -1,0 +1,9 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+POST
+/sapi/v1/mining/hash-transfer/config
+true
+{
+  "code": 0,
+  "msg": "",
+  "data": 171
+}

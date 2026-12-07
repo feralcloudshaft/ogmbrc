@@ -1,0 +1,19 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+GET
+/sapi/v1/spot/delist-schedule
+true
+[
+  {
+    "delistTime": 1686161202000,
+    "symbols": [
+      "ADAUSDT",
+      "BNBUSDT"
+    ]
+  },
+  {
+    "delistTime": 1686222232000,
+    "symbols": [
+      "ETHUSDT"
+    ]
+  }
+]

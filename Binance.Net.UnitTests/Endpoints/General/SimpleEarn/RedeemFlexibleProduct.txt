@@ -1,0 +1,8 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+POST
+/sapi/v1/simple-earn/flexible/redeem
+true
+{
+  "redeemId": 40607,
+  "success": true
+}

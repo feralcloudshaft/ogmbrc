@@ -1,0 +1,16 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+POST
+/sapi/v1/loan/customize/margin_call
+true
+{
+  "rows": [
+    {
+    "orderId": "100000001",
+    "collateralCoin": "BNB",
+    "preMarginCall": "0.8",
+    "afterMarginCall": "0.7",
+    "customizeTime": 1575018510000
+    }
+  ],
+  "total": 1
+}

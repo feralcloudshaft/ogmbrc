@@ -1,0 +1,10 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+POST
+/sapi/v1/algo/spot/newOrderTwap
+true
+{
+    "clientAlgoId": "65ce1630101a480b85915d7e11fd5078",
+    "success": true,
+    "code": 0,
+    "msg": "OK"
+}

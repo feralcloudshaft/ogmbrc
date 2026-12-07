@@ -1,0 +1,20 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+GET
+/futures/data/topLongShortPositionRatio
+false
+[
+    { 
+        "symbol":"BTCUSDT",
+        "longShortRatio":"1.4342",
+        "longAccount": "0.5891",
+        "shortAccount":"0.4656", 
+        "timestamp":"1583139600000"
+    }, 
+    {     
+        "symbol":"BTCUSDT",
+        "longShortRatio":"1.4337",
+        "longAccount": "0.3583", 
+        "shortAccount":"0.6417",                    
+        "timestamp":"1583139900000"        
+    }
+]

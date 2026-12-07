@@ -1,0 +1,24 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+GET
+/sapi/v1/margin/delist-schedule
+true
+[
+  {
+    "delistTime": 1686161202000,
+    "crossMarginAssets": [
+      "BTC",
+      "USDT"
+    ],
+    "isolatedMarginSymbols": [
+      "ADAUSDT",
+      "BNBUSDT"
+    ]
+  },
+  {
+    "delistTime": 1686222232000,
+    "crossMarginAssets": [
+      "ADA"
+    ],
+    "isolatedMarginSymbols": []
+  }
+]
